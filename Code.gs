@@ -16,7 +16,7 @@ function doGet() {
   try {
     lock.waitLock(15000);
     adquirido = true;
-    return resposta({ success: true, apiVersion: 2, regraDuplicidade: 'nome', vagas: contarVagas(linhas(obterAba())) });
+    return resposta({ success: true, apiVersion: 2, regraDuplicidade: 'nome', duplicidadeEntreDias: true, consentimentoObrigatorio: true, vagas: contarVagas(linhas(obterAba())) });
   } catch (erro) {
     console.error('Erro ao consultar disponibilidade: ' + erro);
     return resposta({ success: false, message: 'Não foi possível consultar as vagas. Tente novamente.' });
@@ -121,30 +121,32 @@ function contarVagas(registros) {
 }
 
 function normalizarNome(nome) {
-  return String(nome).normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR');
+  return String(nome).normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleUpperCase('pt-BR').normalize('NFC');
 }
 
 function cadastrar(dados) {
-  const nome = typeof dados.nome === 'string' ? dados.nome.normalize('NFC').trim().replace(/\s+/g, ' ') : '';
+  const nome = typeof dados.nome === 'string' ? normalizarNome(dados.nome) : '';
   const telefone = typeof dados.telefone === 'string' ? dados.telefone.replace(/\D/g, '') : '';
   const dia = dados.dataEvento;
   if (nome.length < 3 || nome.length > 120 || /^[=+\-@]/.test(nome) ||
-      !/^\d{10,11}$/.test(telefone) || DIAS_EVENTO.indexOf(dia) === -1 ||
-      typeof dados.autorizoWhatsapp !== 'boolean') {
+      !/^\d{10,11}$/.test(telefone) || DIAS_EVENTO.indexOf(dia) === -1) {
     return { success: false, message: 'Confira o nome, o telefone com DDD e a data escolhida.' };
+  }
+  if (dados.autorizoWhatsapp !== true) {
+    return { success: false, message: 'Autorize o contato por WhatsApp para concluir a inscrição.' };
   }
   const aba = obterAba();
   const registros = linhas(aba);
   if (contarVagas(registros)[dia] <= 0) {
     return { success: false, message: 'Vagas esgotadas para este dia.' };
   }
-  if (registros.some(registro => normalizarNome(registro[2]) === normalizarNome(nome) && registro[4] === dia)) {
-    return { success: false, message: 'Este nome completo já está inscrito para esse dia.' };
+  if (registros.some(registro => normalizarNome(registro[2]) === nome)) {
+    return { success: false, message: 'Este nome completo já está inscrito. Em caso de dúvida, entre em contato com a organização.' };
   }
   const id = Utilities.getUuid();
   const linha = aba.getLastRow() + 1;
   aba.getRange(linha, 4, 1, 2).setNumberFormat('@');
-  aba.getRange(linha, 1, 1, CABECALHO.length).setValues([[id, new Date(), nome, telefone, dia, 'Pendente', dados.autorizoWhatsapp ? 'Sim' : 'Não']]);
+  aba.getRange(linha, 1, 1, CABECALHO.length).setValues([[id, new Date(), nome, telefone, dia, 'Pendente', 'Sim']]);
   SpreadsheetApp.flush();
   return { success: true, id: id };
 }

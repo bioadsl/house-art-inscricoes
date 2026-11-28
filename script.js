@@ -1,7 +1,7 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbxM9sAbwakJ-BtDnhMDnJZYbRfWs_jGFJ-C8nTuer6PjHLpEYfOuKJS1ZxQN9UtNG2sNQ/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbwfgmv8IPD22z2dhu6UTI0l2kwf3mCaJxX-5RDsXQZp2rd4lAbvp2pr5svm7yVhoz1mFw/exec";
 // Desative caso a implantação deixe de atender aos requisitos de segurança.
 const API_ATUALIZADA = true;
-const INICIO_EVENTO = "2026-12-19T19:00:00-03:00";
+const INICIO_EVENTO = "2026-12-19T20:00:00-03:00";
 const CAPACIDADE = 350;
 const CHAVE_SESSAO = "adhara_portaria_token";
 const $ = id => document.getElementById(id);
@@ -98,6 +98,9 @@ async function atualizarVagas() {
     if (resultado.apiVersion !== 2 || Object.hasOwn(resultado, "inscritos")) {
       throw new Error("As inscrições estão sendo configuradas. Tente novamente mais tarde.");
     }
+    if (resultado.regraDuplicidade !== "nome" || resultado.duplicidadeEntreDias !== true || resultado.consentimentoObrigatorio !== true) {
+      throw new Error("Atualização do servidor pendente. Tente novamente mais tarde.");
+    }
     for (const dia of ["19", "20"]) {
       const vagas = resultado.vagas && resultado.vagas[`${dia}/12`];
       if (!Number.isInteger(vagas) || vagas < 0 || vagas > CAPACIDADE) throw new Error("Resposta de vagas inválida.");
@@ -109,16 +112,13 @@ async function atualizarVagas() {
       totalRestantes += vagas;
       diaEsgotado = diaEsgotado || vagas === 0;
       $(`inscritos${dia}`).textContent = `Inscrições: ${vagas === 0 ? "pelo menos " : ""}${CAPACIDADE - vagas}`;
-      $(`vagas${dia}`).textContent = vagas ? `Restam ${vagas} de ${CAPACIDADE} pulseiras` : "ESGOTADO";
+      $(`vagas${dia}`).textContent = vagas ? `Restam ${vagas} de ${CAPACIDADE} credenciais` : "ESGOTADO";
       const opcao = $(`opt${dia}`);
       opcao.disabled = vagas === 0;
       if (opcao.disabled) opcao.checked = false;
     }
     $("totalInscricoes").textContent = `${diaEsgotado ? "Pelo menos " : ""}${CAPACIDADE * 2 - totalRestantes}`;
     $("totalRestantes").textContent = `${totalRestantes} de ${CAPACIDADE * 2}`;
-    $("estadoTelefone").textContent = resultado.regraDuplicidade === "nome"
-      ? "O mesmo número pode ser usado em várias inscrições."
-      : "Atualização pendente: por enquanto, um mesmo telefone pode ser recusado em inscrições para o mesmo dia.";
     $("btnSubmit").disabled = enviandoInscricao || ($("opt19").disabled && $("opt20").disabled);
     $("avisoVagas").textContent = "";
     $("tentarVagas").hidden = true;
@@ -130,7 +130,6 @@ async function atualizarVagas() {
     $("inscritos20").textContent = "Inscrições: —";
     $("totalInscricoes").textContent = "—";
     $("totalRestantes").textContent = "—";
-    $("estadoTelefone").textContent = "Não foi possível verificar se o número pode ser compartilhado.";
     $("opt19").disabled = true;
     $("opt20").disabled = true;
     $("opt19").checked = false;
@@ -158,22 +157,26 @@ $("tentarVagas").addEventListener("click", atualizarVagas);
 
 $("formInscricao").addEventListener("submit", async evento => {
   evento.preventDefault();
-  const nome = $("nome").value.trim();
+  const nome = $("nome").value.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleUpperCase("pt-BR").normalize("NFC");
   const telefone = $("telefone").value.replace(/\D/g, "");
   const diaSelecionado = document.querySelector('input[name="dataEvento"]:checked:not(:disabled)');
   const dataEvento = diaSelecionado ? diaSelecionado.value : "";
   const autorizoWhatsapp = $("autorizoWhatsapp").checked;
   $("avisoInscricao").textContent = "";
-  if (nome.length < 3 || /^[=+\-@]/.test(nome) || !/^\d{10,11}$/.test(telefone) || !dataEvento) {
+  if (nome.length < 3 || nome.length > 120 || /^[=+\-@]/.test(nome) || !/^\d{10,11}$/.test(telefone) || !dataEvento) {
     $("avisoInscricao").textContent = "Informe seu nome, telefone com DDD e data do evento.";
+    return;
+  }
+  if (!autorizoWhatsapp) {
+    $("avisoInscricao").textContent = "Autorize o contato por WhatsApp para concluir a inscrição.";
     return;
   }
   if (enviandoInscricao) return;
   enviandoInscricao = true;
-  carregando($("btnSubmit"), true, "Reservando pulseira...");
+  carregando($("btnSubmit"), true, "Reservando credencial...");
   try {
     const resultado = await requisicao({ action: "register", nome, telefone, dataEvento, autorizoWhatsapp });
-    $("confirmacaoTexto").textContent = `${nome}, sua pulseira para ${dataEvento} está reservada. Código: ${resultado.id}`;
+    $("confirmacaoTexto").textContent = `${nome}, sua credencial para ${dataEvento} às ${diaSelecionado.dataset.horario} está reservada. Código: ${resultado.id}`;
     $("formInscricao").reset();
     $("confirmacao").showModal();
   } catch (erro) {
@@ -182,7 +185,7 @@ $("formInscricao").addEventListener("submit", async evento => {
       : erro.message;
   } finally {
     enviandoInscricao = false;
-    carregando($("btnSubmit"), false, "Garantir minha pulseira");
+    carregando($("btnSubmit"), false, "Garantir minha credencial");
     await atualizarVagas();
   }
 });
@@ -266,7 +269,7 @@ function renderizarLista() {
     const info = document.createElement("div");
     info.className = "person-info";
     const nome = document.createElement("strong");
-    nome.textContent = item.nome;
+    nome.textContent = item.nome.toLocaleUpperCase("pt-BR");
     const detalhes = document.createElement("p");
     detalhes.textContent = `${item.dataEvento} · ${formatarTelefone(item.telefone)}`;
     const consentimento = document.createElement("p");
@@ -278,7 +281,7 @@ function renderizarLista() {
     const botao = document.createElement("button");
     botao.type = "button";
     botao.className = `action${entregue ? " undo" : ""}`;
-    botao.textContent = entregue ? "Desfazer" : "Entregar pulseira";
+    botao.textContent = entregue ? "Desfazer" : "Entregar credencial";
     botao.disabled = alteracoesPendentes.has(item.id);
     botao.addEventListener("click", () => alterarStatus(item.id, entregue ? "Pendente" : "Entregue", botao));
     linha.append(info, botao);
@@ -301,7 +304,7 @@ async function alterarStatus(id, novoStatus, botao) {
     if (!expirarSessao(erro)) $("avisoPortaria").textContent = `${erro.message} Atualize a lista para verificar o status.`;
   } finally {
     alteracoesPendentes.delete(id);
-    carregando(botao, false, novoStatus === "Entregue" ? "Entregar pulseira" : "Desfazer");
+    carregando(botao, false, novoStatus === "Entregue" ? "Entregar credencial" : "Desfazer");
     renderizarLista();
   }
 }

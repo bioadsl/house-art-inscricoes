@@ -8,7 +8,7 @@
   <title>ADHARA | House Art</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
@@ -25,11 +25,21 @@
         <p>“NÃO FOI PARA ESSE TEMPO QUE VOCÊ FOI CHAMADO?”</p>
       </div>
       <div class="hero-content">
-        <div class="hero-divider" aria-hidden="true">✦</div>
-        <p class="event-date">19 <span>e</span> 20 <small>de dezembro</small></p>
-        <p class="venue">Complexo Cultural</p>
-        <p class="address">Qd. 301 Conj. 05 Lote 01 | Samambaia Sul</p>
-        <p class="entry">Entrada: 1kg de alimento não perecível</p>
+        <div class="hero-detail">
+          <div class="hero-divider" aria-hidden="true">✦</div>
+          <p class="event-date">19 <span>e</span> 20 <small>de dezembro</small></p>
+          <p class="event-times"><strong>19/12 às 20h</strong> <span aria-hidden="true">•</span> <strong>20/12 às 18h</strong></p>
+        </div>
+        <div class="hero-detail">
+          <p class="hero-label">LOCAL</p>
+          <p class="venue">Complexo Cultural</p>
+          <p class="address">Qd. 301 Conj. 05 Lote 01 | Samambaia Sul</p>
+          <a class="map-link" href="https://share.google/DdPeQ48rrYgzA2A7y" target="_blank" rel="noopener noreferrer">Ver localização no mapa ↗</a>
+        </div>
+        <div class="hero-detail">
+          <p class="hero-label">ENTRADA SOLIDÁRIA</p>
+          <p class="entry"><strong>1 kg de alimento</strong><br>não perecível</p>
+        </div>
       </div>
     </header>
 
@@ -40,8 +50,20 @@
 
     <section id="inscricao" class="card" aria-labelledby="inscricaoTitulo">
       <p class="eyebrow">UMA HISTÓRIA ESPERA POR VOCÊ</p>
-      <h2 id="inscricaoTitulo">Garanta sua pulseira</h2>
+      <h2 id="inscricaoTitulo">Garanta sua credencial</h2>
       <p class="intro">Escolha o dia e faça sua inscrição para viver essa experiência.</p>
+      <aside class="food-callout food-callout--illustrated" aria-label="Entrada solidária obrigatória">
+        <svg class="food-icon" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M15 30h50l-5 38H20L15 30Z"/>
+          <path d="M28 30v-6a12 12 0 0 1 24 0v6"/>
+          <path d="M40 58V39m0 7c-5 0-8-3-8-7 5 0 8 3 8 7Zm0 6c5 0 8-3 8-7-5 0-8 3-8 7Z"/>
+        </svg>
+        <div>
+          <span>ATENÇÃO: ENTRADA SOLIDÁRIA</span>
+          <strong>LEVE 1 KG DE ALIMENTO<br>NÃO PERECÍVEL</strong>
+          <p>A entrega do alimento é necessária para retirar sua credencial.</p>
+        </div>
+      </aside>
       <div class="countdown" aria-label="Contagem para a primeira apresentação">
         <p id="contagemTitulo">FALTAM PARA A PRIMEIRA APRESENTAÇÃO</p>
         <div id="contagemNumeros" class="countdown-grid" aria-label="Tempo restante">
@@ -59,30 +81,31 @@
         <fieldset class="day-selection">
           <legend>Escolha o dia do espetáculo <span aria-hidden="true">*</span></legend>
           <div class="availability">
-            <label class="day-card" for="opt19"><input type="radio" name="dataEvento" id="opt19" value="19/12" required disabled><span>19 DE DEZEMBRO</span><small id="inscritos19">Inscrições: —</small><strong id="vagas19">Consultando vagas...</strong></label>
-            <label class="day-card" for="opt20"><input type="radio" name="dataEvento" id="opt20" value="20/12" required disabled><span>20 DE DEZEMBRO</span><small id="inscritos20">Inscrições: —</small><strong id="vagas20">Consultando vagas...</strong></label>
+            <label class="day-card" for="opt19"><input type="radio" name="dataEvento" id="opt19" value="19/12" data-horario="20h" required disabled><span>19 DE DEZEMBRO</span><span class="show-time">20h</span><small id="inscritos19">Inscrições: —</small><strong id="vagas19">Consultando vagas...</strong></label>
+            <label class="day-card" for="opt20"><input type="radio" name="dataEvento" id="opt20" value="20/12" data-horario="18h" required disabled><span>20 DE DEZEMBRO</span><span class="show-time">18h</span><small id="inscritos20">Inscrições: —</small><strong id="vagas20">Consultando vagas...</strong></label>
           </div>
         </fieldset>
         <p id="avisoVagas" class="feedback" role="status"></p>
         <button id="tentarVagas" class="secondary retry" type="button" hidden>Tentar novamente</button>
         <label for="nome">Nome completo <span aria-hidden="true">*</span></label>
         <input id="nome" name="nome" autocomplete="name" maxlength="120" placeholder="Seu nome completo" required>
+        <p class="privacy-note name-note">Cada pessoa pode se inscrever uma vez, escolhendo um dos dias.</p>
         <label for="telefone">WhatsApp / Telefone de contato <span aria-hidden="true">*</span></label>
         <input id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="15" placeholder="(61) 99999-9999" required>
-        <p class="privacy-note">Para crianças, informe o telefone do responsável. <span id="estadoTelefone">Verificando se o número pode ser compartilhado...</span></p>
-        <label class="consent" for="autorizoWhatsapp"><input id="autorizoWhatsapp" type="checkbox"><span>Autorizo a House Art a entrar em contato pelo WhatsApp para avisos sobre minha inscrição e o espetáculo. <strong>Opcional.</strong></span></label>
-        <p class="privacy-note">Você pode retirar esta autorização a qualquer momento pelo telefone +55 (61) 8567-4509. O telefone informado também será usado para localizar a inscrição na portaria.</p>
+        <p class="privacy-note">Para crianças, informe o telefone do responsável e garanta que saiba o contato do responsável.</p>
+        <label class="consent" for="autorizoWhatsapp"><input id="autorizoWhatsapp" type="checkbox" required><span>Autorizo a House Art a entrar em contato pelo WhatsApp para avisos sobre minha inscrição e o espetáculo. <strong>Obrigatório.</strong></span></label>
+        <p class="privacy-note registration-rules">É permitida apenas uma credencial por pessoa, mediante cadastro. Somente o titular do número informado pode retirar as credenciais vinculadas a ele.<br>Informações: <a href="tel:+556185674509">+55 (61) 8567-4509</a>.</p>
         <p id="avisoInscricao" class="feedback" role="alert"></p>
-        <button id="btnSubmit" class="primary" type="submit" disabled>Garantir minha pulseira</button>
+        <button id="btnSubmit" class="primary" type="submit" disabled>Garantir minha credencial</button>
       </form>
-      <p class="food-notice"><strong>Não se esqueça:</strong> leve 1kg de alimento não perecível para retirar sua pulseira.</p>
+      <p class="food-notice"><strong>Não se esqueça:</strong> leve 1kg de alimento não perecível para retirar sua credencial.</p>
     </section>
 
     <section id="portaria" class="card" aria-labelledby="portariaTitulo" hidden>
       <p class="eyebrow">ÁREA DA EQUIPE</p>
       <h2 id="portariaTitulo">Recepção &amp; portaria</h2>
       <div id="bloqueio">
-        <p class="intro">Informe o PIN de acesso para consultar e entregar pulseiras.</p>
+        <p class="intro">Informe o PIN de acesso para consultar e entregar credenciais.</p>
         <form id="formPin">
           <label for="pin">PIN da portaria</label>
           <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{8,}" autocomplete="off" minlength="8" maxlength="64" required>
@@ -105,13 +128,16 @@
         <div id="lista" class="list" aria-live="polite"></div>
       </div>
     </section>
-    <footer>HOUSE ART <span>✦</span> ADHARA</footer>
+    <footer>
+      <div>HOUSE ART <span>✦</span> ADHARA</div>
+      <p class="footer-credit">Desenvolvido por <a href="https://bioadsl.github.io/NexusStudio/" target="_blank" rel="noopener noreferrer">Nexus Studio</a></p>
+    </footer>
   </main>
   <dialog id="confirmacao" aria-labelledby="confirmacaoTitulo">
     <p class="eyebrow">SUA INSCRIÇÃO FOI REALIZADA</p>
     <h2 id="confirmacaoTitulo">Nos vemos em ADHARA!</h2>
     <p id="confirmacaoTexto"></p>
-    <p class="food-notice">Para retirar sua pulseira, leve <strong>1kg de alimento não perecível</strong>.</p>
+    <div class="food-callout"><span>NÃO SE ESQUEÇA</span><strong>1 KG DE ALIMENTO NÃO PERECÍVEL</strong><p>Necessário para retirar sua credencial.</p></div>
     <button id="fecharModal" class="primary" type="button">Entendi</button>
   </dialog>
 </body>

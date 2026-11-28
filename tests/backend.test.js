@@ -87,7 +87,7 @@ test('cadastro impede duplicidade e garante limite independente por dia', () => 
   const cadastro = { action: 'register', nome: 'Pessoa Teste', telefone: '(61) 99999-9999', dataEvento: '19/12', autorizoWhatsapp: true };
   assert.equal(app.post(cadastro).success, true);
   assert.match(app.post(cadastro).message, /já está inscrito/);
-  assert.equal(app.post({ ...cadastro, dataEvento: '20/12' }).success, true);
+  assert.equal(app.post({ ...cadastro, nome: 'Pessoa Outro Dia', dataEvento: '20/12' }).success, true);
   for (let i = 1; i < 349; i++) {
     app.sheet.rows.push([String(i), new Date(), 'Pessoa Teste', String(61000000000 + i), '19/12', 'Pendente']);
   }
@@ -98,20 +98,34 @@ test('cadastro impede duplicidade e garante limite independente por dia', () => 
   assert.equal(app.get().vagas['20/12'], 349);
 });
 
-test('permite telefone compartilhado e bloqueia mesmo nome no mesmo dia', () => {
+test('permite telefone compartilhado e bloqueia mesmo nome em qualquer dia', () => {
   const app = ambiente();
-  const cadastro = { action: 'register', telefone: '61999999999', dataEvento: '19/12', autorizoWhatsapp: false };
+  const cadastro = { action: 'register', telefone: '61999999999', dataEvento: '19/12', autorizoWhatsapp: true };
   for (const nome of ['Maria da Silva', 'Ana da Silva', 'Bia da Silva', 'Caio da Silva']) {
     assert.equal(app.post({ ...cadastro, nome }).success, true);
   }
   assert.equal(app.get().vagas['19/12'], 346);
   assert.match(app.post({ ...cadastro, nome: '  MARIA   DA SILVA ', telefone: '61988888888' }).message, /nome completo já está inscrito/);
-  assert.equal(app.post({ ...cadastro, nome: 'Maria da Silva', dataEvento: '20/12' }).success, true);
+  assert.match(app.post({ ...cadastro, nome: 'Maria da Silva', dataEvento: '20/12' }).message, /nome completo já está inscrito/);
+  assert.equal(app.get().vagas['20/12'], 350);
+  assert.equal(app.sheet.rows[1][2], 'MARIA DA SILVA');
+});
+
+test('compara registros antigos com letras mistas e normaliza os novos nomes', () => {
+  const app = ambiente();
+  app.get();
+  app.sheet.rows.push(['id-antigo', new Date(), 'Pessoa DE TeSte', '61912345678', '19/12', 'Pendente', 'Sim']);
+  const cadastro = { action: 'register', nome: '  pessoa   de teste ', telefone: '61987654321', dataEvento: '20/12', autorizoWhatsapp: true };
+  assert.match(app.post(cadastro).message, /nome completo já está inscrito/);
+  assert.equal(app.sheet.rows.length, 2);
+  assert.equal(app.sheet.rows[1][2], 'Pessoa DE TeSte');
+  assert.equal(app.post({ ...cadastro, nome: '  joão   de souza ' }).success, true);
+  assert.equal(app.sheet.rows[2][2], 'JOÃO DE SOUZA');
 });
 
 test('compara nomes em formas Unicode equivalentes sem remover acentos', () => {
   const app = ambiente();
-  const cadastro = { action: 'register', telefone: '61999999999', dataEvento: '19/12', autorizoWhatsapp: false };
+  const cadastro = { action: 'register', telefone: '61999999999', dataEvento: '19/12', autorizoWhatsapp: true };
   assert.equal(app.post({ ...cadastro, nome: 'José Silva' }).success, true);
   assert.match(app.post({ ...cadastro, nome: 'JOSE\u0301 SILVA' }).message, /nome completo já está inscrito/);
   assert.equal(app.post({ ...cadastro, nome: 'Jose Silva' }).success, true);
@@ -119,14 +133,14 @@ test('compara nomes em formas Unicode equivalentes sem remover acentos', () => {
 
 test('dados privados e alterações exigem sessão, que é revogada por troca de PIN', () => {
   const app = ambiente();
-  const cadastro = app.post({ action: 'register', nome: 'Ana Teste', telefone: '61912345678', dataEvento: '19/12', autorizoWhatsapp: false });
+  const cadastro = app.post({ action: 'register', nome: 'Ana Teste', telefone: '61912345678', dataEvento: '19/12', autorizoWhatsapp: true });
   assert.equal(app.post({ action: 'list' }).code, 'UNAUTHORIZED');
   assert.equal(app.post({ action: 'toggleStatus', id: cadastro.id, novoStatus: 'Entregue' }).code, 'UNAUTHORIZED');
   const login = app.post({ action: 'login', pin: '12345678' });
   assert.equal(login.success, true);
   assert.equal(app.post({ action: 'toggleStatus', token: login.token, id: cadastro.id, novoStatus: 'Entregue' }).success, true);
   assert.equal(app.post({ action: 'list', token: login.token }).inscritos[0].status, 'Entregue');
-  assert.equal(app.post({ action: 'list', token: login.token }).inscritos[0].consentimentoWhatsapp, 'Não');
+  assert.equal(app.post({ action: 'list', token: login.token }).inscritos[0].consentimentoWhatsapp, 'Sim');
   app.properties.set('PIN_PORTARIA', '87654321');
   assert.equal(app.post({ action: 'list', token: login.token }).code, 'UNAUTHORIZED');
   assert.equal(app.get().inscritos, undefined);
@@ -137,14 +151,19 @@ test('migra planilha anterior sem atribuir consentimento aos registros antigos',
   const disponibilidade = app.get();
   assert.equal(disponibilidade.apiVersion, 2);
   assert.equal(disponibilidade.regraDuplicidade, 'nome');
+  assert.equal(disponibilidade.duplicidadeEntreDias, true);
+  assert.equal(disponibilidade.consentimentoObrigatorio, true);
   app.sheet.rows[0].pop();
   app.sheet.rows.push(['id-antigo', new Date(), 'Pessoa Antiga', '61912345678', '19/12', 'Pendente']);
   assert.equal(app.get().success, true);
   assert.equal(app.sheet.rows[0][6], 'ConsentimentoWhatsApp');
   const token = app.post({ action: 'login', pin: '12345678' }).token;
   assert.equal(app.post({ action: 'list', token }).inscritos[0].consentimentoWhatsapp, 'Não informado');
+  app.sheet.rows.push(['id-sem-autorizacao', new Date(), 'Pessoa Sem Autorização', '61912345678', '20/12', 'Pendente', 'Não']);
   assert.equal(app.post({ action: 'register', nome: 'Pessoa Nova', telefone: '61912345679', dataEvento: '19/12', autorizoWhatsapp: true }).success, true);
-  assert.equal(app.post({ action: 'list', token }).inscritos[1].consentimentoWhatsapp, 'Sim');
+  const inscritos = app.post({ action: 'list', token }).inscritos;
+  assert.equal(inscritos[1].consentimentoWhatsapp, 'Não');
+  assert.equal(inscritos[2].consentimentoWhatsapp, 'Sim');
 });
 
 test('não sobrescreve dados existentes na coluna de consentimento', () => {
@@ -161,7 +180,7 @@ test('conta datas antigas interpretadas pela planilha e impede duplicidade', () 
   app.get();
   app.sheet.rows.push(['id-antigo', new Date(), 'Pessoa Antiga', '61912345678', new Date('2026-12-19T03:00:00Z'), 'Pendente']);
   assert.equal(app.get().vagas['19/12'], 349);
-  assert.match(app.post({ action: 'register', nome: 'Pessoa Antiga', telefone: '61912345678', dataEvento: '19/12', autorizoWhatsapp: false }).message, /já está inscrito/);
+  assert.match(app.post({ action: 'register', nome: 'Pessoa Antiga', telefone: '61912345678', dataEvento: '19/12', autorizoWhatsapp: true }).message, /já está inscrito/);
   const token = app.post({ action: 'login', pin: '12345678' }).token;
   assert.equal(app.post({ action: 'list', token }).inscritos[0].dataEvento, '19/12');
 });
@@ -171,23 +190,27 @@ test('não calcula vagas nem cadastra quando há data antiga inválida', () => {
   app.get();
   app.sheet.rows.push(['id-antigo', new Date(), 'Pessoa Antiga', '61912345678', 'data inválida', 'Pendente']);
   assert.equal(app.get().success, false);
-  assert.equal(app.post({ action: 'register', nome: 'Pessoa Nova', telefone: '61912345679', dataEvento: '19/12', autorizoWhatsapp: false }).success, false);
+  assert.equal(app.post({ action: 'register', nome: 'Pessoa Nova', telefone: '61912345679', dataEvento: '19/12', autorizoWhatsapp: true }).success, false);
   assert.equal(app.sheet.rows.length, 2);
 });
 
-test('exige uma escolha explícita sobre WhatsApp no cadastro', () => {
+test('exige autorização explícita de WhatsApp no cadastro', () => {
   const app = ambiente();
   const cadastro = { action: 'register', nome: 'Pessoa Teste', telefone: '61912345678', dataEvento: '19/12' };
   assert.equal(app.post(cadastro).success, false);
-  assert.equal(app.post({ ...cadastro, autorizoWhatsapp: false }).success, true);
+  assert.equal(app.post({ ...cadastro, autorizoWhatsapp: false }).success, false);
+  assert.equal(app.post({ ...cadastro, autorizoWhatsapp: 'true' }).success, false);
+  assert.equal(app.get().vagas['19/12'], 350);
+  assert.equal(app.post({ ...cadastro, autorizoWhatsapp: true }).success, true);
+  assert.equal(app.sheet.rows[1][6], 'Sim');
 });
 
 test('PIN incorreto é limitado e entradas inválidas não geram inscrições', () => {
   const app = ambiente();
   for (let i = 0; i < 5; i++) assert.equal(app.post({ action: 'login', pin: '00000000' }).success, false);
   assert.match(app.post({ action: 'login', pin: '12345678' }).message, /Aguarde/);
-  assert.equal(app.post({ action: 'register', nome: '=FORMULA()', telefone: '61912345678', dataEvento: '19/12', autorizoWhatsapp: false }).success, false);
-  assert.equal(app.post({ action: 'register', nome: 'Pessoa Teste', telefone: '123', dataEvento: '19/12', autorizoWhatsapp: false }).success, false);
-  assert.equal(app.post({ action: 'register', nome: 'Pessoa Teste', telefone: '61912345678', dataEvento: '21/12', autorizoWhatsapp: false }).success, false);
+  assert.equal(app.post({ action: 'register', nome: '=FORMULA()', telefone: '61912345678', dataEvento: '19/12', autorizoWhatsapp: true }).success, false);
+  assert.equal(app.post({ action: 'register', nome: 'Pessoa Teste', telefone: '123', dataEvento: '19/12', autorizoWhatsapp: true }).success, false);
+  assert.equal(app.post({ action: 'register', nome: 'Pessoa Teste', telefone: '61912345678', dataEvento: '21/12', autorizoWhatsapp: true }).success, false);
   assert.equal(app.get().vagas['19/12'], 350);
 });
