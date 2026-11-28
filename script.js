@@ -176,7 +176,7 @@ $("formInscricao").addEventListener("submit", async evento => {
   carregando($("btnSubmit"), true, "Reservando credencial...");
   try {
     const resultado = await requisicao({ action: "register", nome, telefone, dataEvento, autorizoWhatsapp });
-    $("confirmacaoTexto").textContent = `${nome}, sua credencial para ${dataEvento} às ${diaSelecionado.dataset.horario} está reservada. Código: ${resultado.id}`;
+    $("confirmacaoTexto").textContent = `${nome}, sua credencial para ${dataEvento}/${INICIO_EVENTO.slice(0, 4)} às ${diaSelecionado.dataset.horario} está reservada. Código: ${resultado.id}`;
     $("formInscricao").reset();
     $("confirmacao").showModal();
   } catch (erro) {
