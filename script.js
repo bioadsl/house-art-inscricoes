@@ -57,6 +57,34 @@ function carregando(botao, ativo, texto) {
   botao.append(document.createTextNode(texto));
 }
 
+$("compartilhar").addEventListener("click", async () => {
+  const url = document.querySelector('link[rel="canonical"]').href;
+  $("avisoCompartilhar").textContent = "";
+  $("compartilharManual").hidden = true;
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title: "ADHARA | House Art", text: "Conheça o espetáculo ADHARA e faça sua inscrição!", url });
+      return;
+    } catch (erro) {
+      if (erro.name === "AbortError") return;
+      console.error("Não foi possível abrir o compartilhamento:", erro);
+    }
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(url);
+      $("avisoCompartilhar").textContent = "Link copiado! Cole onde quiser compartilhar.";
+      return;
+    } catch (erro) {
+      console.error("Não foi possível copiar o link:", erro);
+    }
+  }
+  $("compartilharManual").hidden = false;
+  $("linkCompartilhar").value = url;
+  $("linkCompartilhar").focus();
+  $("linkCompartilhar").select();
+});
+
 function selecionarAba(portaria) {
   $("inscricao").hidden = portaria;
   $("portaria").hidden = !portaria;

@@ -27,3 +27,5 @@ O espetáculo é em 19/12/2026 às 20h e 20/12/2026 às 18h, horário de Brasíl
 O cabeçalho usa `cabecalho.jpeg` em telas menores que 768 px e `cabecalho_corpo.jpeg` nas maiores. As fontes do Google são opcionais visualmente: caso não carreguem, as fontes locais de reserva são utilizadas.
 
 O sitemap está em `sitemap.xml` e pode ser enviado ao Google Search Console após verificar a propriedade do site. Se o endereço do site mudar, atualize a URL canônica, os metadados de compartilhamento, os dados estruturados e o sitemap. Essas medidas não garantem indexação, posições em buscas ou exibição de resultados especiais.
+
+O botão de compartilhar usa o endereço canônico: abre o compartilhamento do dispositivo quando disponível, copia o link ou permite copiá-lo manualmente. O contato do evento no formulário abre o WhatsApp com uma mensagem preenchida, que o visitante pode revisar antes de enviar.

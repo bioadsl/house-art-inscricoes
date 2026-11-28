@@ -83,12 +83,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261128-6">
-  <script src="script.js?v=20261128-6" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261128-7">
+  <script src="script.js?v=20261128-7" defer></script>
 </head>
 <body>
   <main class="container">
     <header class="hero">
+      <div class="share-bar">
+        <button id="compartilhar" class="share-button" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>
+          Compartilhar evento
+        </button>
+        <p id="avisoCompartilhar" class="share-feedback" role="status"></p>
+        <div id="compartilharManual" class="share-manual" hidden>
+          <label for="linkCompartilhar">Copie e compartilhe este link:</label>
+          <input id="linkCompartilhar" type="text" readonly>
+        </div>
+      </div>
       <picture>
         <source media="(min-width: 768px)" srcset="cabecalho_corpo.jpeg" width="1505" height="704">
         <img class="hero-image" src="cabecalho.jpeg" alt="" width="1377" height="768">
@@ -168,7 +179,7 @@
         <input id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="15" placeholder="(61) 99999-9999" required>
         <p class="privacy-note">Para crianças, informe o telefone do responsável e garanta que saiba o contato do responsável.</p>
         <label class="consent" for="autorizoWhatsapp"><input id="autorizoWhatsapp" type="checkbox" required><span>Autorizo a House Art a entrar em contato pelo WhatsApp para avisos sobre minha inscrição e o espetáculo. <strong>Obrigatório.</strong></span></label>
-        <p class="privacy-note registration-rules">É permitida apenas uma credencial por pessoa, mediante cadastro. Somente o titular do número informado pode retirar as credenciais vinculadas a ele.<br>Informações: <a href="tel:+556185674509">+55 (61) 8567-4509</a>.</p>
+        <p class="privacy-note registration-rules">É permitida apenas uma credencial por pessoa, mediante cadastro. Somente o titular do número informado pode retirar as credenciais vinculadas a ele.<br>Informações no WhatsApp: <a href="https://wa.me/556185674509?text=Ol%C3%A1!%20%E2%9C%A6%0A%0AEstou%20vindo%20atrav%C3%A9s%20do%20site%20do%20espet%C3%A1culo%20ADHARA%20e%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es.%0A%0APodemos%20conversar!%20%E2%99%AB" target="_blank" rel="noopener noreferrer">+55 (61) 8567-4509 ↗</a>.</p>
         <p id="avisoInscricao" class="feedback" role="alert"></p>
         <button id="btnSubmit" class="primary" type="submit" disabled>Garantir minha credencial</button>
       </form>

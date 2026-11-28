@@ -8,7 +8,15 @@ button:disabled{opacity:.55;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f3cf6c;outline-offset:3px}
 .container{width:min(100% - 28px,760px);margin:auto}
 .hero{text-align:center;overflow:hidden;border:1px solid #705238;border-top:0;border-radius:0 0 16px 16px;background:#1a110c}
+.share-bar{padding:8px 14px;text-align:right;background:linear-gradient(to bottom,#211710,#58402a)}
+.share-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--gold);border-radius:8px;background:#3a2a1c;color:#f6dc91;font-size:.8rem;font-weight:700}
+.share-feedback{margin:4px 0 0;color:#f5dc9a;font-size:.75rem}
+.share-feedback:empty{display:none}
+.share-manual{max-width:400px;margin:6px 0 0 auto;text-align:left}
+.share-manual label{margin:0 0 4px;color:#f5dc9a}
+.share-manual input{font-size:.8rem}
 .hero picture{display:block;position:relative}
+.hero picture::before{content:"";position:absolute;inset:0 0 auto;height:12%;background:linear-gradient(to bottom,#58402a,transparent);pointer-events:none}
 .hero picture::after{content:"";position:absolute;inset:auto 0 0;height:18%;background:linear-gradient(to bottom,transparent,#211710);pointer-events:none}
 .hero-image{display:block;width:100%;height:auto}
 .hero-content{width:100%;padding:0 16px 27px;text-shadow:0 2px 8px #000;background:linear-gradient(to bottom,#211710,#3a281a 45%,#1a110c)}
