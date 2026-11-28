@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1e1610">
+  <meta name="description" content="Inscrições para ADHARA, uma apresentação da House Art.">
+  <title>ADHARA | House Art</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <picture>
+        <source media="(min-width: 768px)" srcset="cabecalho_corpo.jpeg" width="1505" height="704">
+        <img class="hero-image" src="cabecalho.jpeg" alt="" width="1377" height="768">
+      </picture>
+      <div class="visually-hidden">
+        <p>HOUSE ART apresenta</p>
+        <h1>ADHARA</h1>
+        <p>“NÃO FOI PARA ESSE TEMPO QUE VOCÊ FOI CHAMADO?”</p>
+      </div>
+      <div class="hero-content">
+        <div class="hero-divider" aria-hidden="true">✦</div>
+        <p class="event-date">19 <span>e</span> 20 <small>de dezembro</small></p>
+        <p class="venue">Complexo Cultural</p>
+        <p class="address">Qd. 301 Conj. 05 Lote 01 | Samambaia Sul</p>
+        <p class="entry">Entrada: 1kg de alimento não perecível</p>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Áreas da aplicação">
+      <button class="tab active" id="tabInscricao" type="button" aria-controls="inscricao" aria-current="page">Fazer inscrição</button>
+      <button class="tab" id="tabPortaria" type="button" aria-controls="portaria">Recepção / Portaria</button>
+    </nav>
+
+    <section id="inscricao" class="card" aria-labelledby="inscricaoTitulo">
+      <p class="eyebrow">UMA HISTÓRIA ESPERA POR VOCÊ</p>
+      <h2 id="inscricaoTitulo">Garanta sua pulseira</h2>
+      <p class="intro">Escolha o dia e faça sua inscrição para viver essa experiência.</p>
+      <div class="countdown" aria-label="Contagem para a primeira apresentação">
+        <p id="contagemTitulo">FALTAM PARA A PRIMEIRA APRESENTAÇÃO</p>
+        <div id="contagemNumeros" class="countdown-grid" aria-label="Tempo restante">
+          <div><strong id="dias">--</strong><span>dias</span></div>
+          <div><strong id="horas">--</strong><span>horas</span></div>
+          <div><strong id="minutos">--</strong><span>minutos</span></div>
+          <div><strong id="segundos">--</strong><span>segundos</span></div>
+        </div>
+      </div>
+      <section class="registration-summary" aria-label="Resumo de inscrições" aria-live="polite">
+        <div><span>Total de inscrições</span><strong id="totalInscricoes">—</strong></div>
+        <div><span>Vagas restantes no total</span><strong id="totalRestantes">—</strong></div>
+      </section>
+      <form id="formInscricao">
+        <fieldset class="day-selection">
+          <legend>Escolha o dia do espetáculo <span aria-hidden="true">*</span></legend>
+          <div class="availability">
+            <label class="day-card" for="opt19"><input type="radio" name="dataEvento" id="opt19" value="19/12" required disabled><span>19 DE DEZEMBRO</span><small id="inscritos19">Inscrições: —</small><strong id="vagas19">Consultando vagas...</strong></label>
+            <label class="day-card" for="opt20"><input type="radio" name="dataEvento" id="opt20" value="20/12" required disabled><span>20 DE DEZEMBRO</span><small id="inscritos20">Inscrições: —</small><strong id="vagas20">Consultando vagas...</strong></label>
+          </div>
+        </fieldset>
+        <p id="avisoVagas" class="feedback" role="status"></p>
+        <button id="tentarVagas" class="secondary retry" type="button" hidden>Tentar novamente</button>
+        <label for="nome">Nome completo <span aria-hidden="true">*</span></label>
+        <input id="nome" name="nome" autocomplete="name" maxlength="120" placeholder="Seu nome completo" required>
+        <label for="telefone">WhatsApp / Telefone de contato <span aria-hidden="true">*</span></label>
+        <input id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="15" placeholder="(61) 99999-9999" required>
+        <p class="privacy-note">Para crianças, informe o telefone do responsável. <span id="estadoTelefone">Verificando se o número pode ser compartilhado...</span></p>
+        <label class="consent" for="autorizoWhatsapp"><input id="autorizoWhatsapp" type="checkbox"><span>Autorizo a House Art a entrar em contato pelo WhatsApp para avisos sobre minha inscrição e o espetáculo. <strong>Opcional.</strong></span></label>
+        <p class="privacy-note">Você pode retirar esta autorização a qualquer momento pelo telefone +55 (61) 8567-4509. O telefone informado também será usado para localizar a inscrição na portaria.</p>
+        <p id="avisoInscricao" class="feedback" role="alert"></p>
+        <button id="btnSubmit" class="primary" type="submit" disabled>Garantir minha pulseira</button>
+      </form>
+      <p class="food-notice"><strong>Não se esqueça:</strong> leve 1kg de alimento não perecível para retirar sua pulseira.</p>
+    </section>
+
+    <section id="portaria" class="card" aria-labelledby="portariaTitulo" hidden>
+      <p class="eyebrow">ÁREA DA EQUIPE</p>
+      <h2 id="portariaTitulo">Recepção &amp; portaria</h2>
+      <div id="bloqueio">
+        <p class="intro">Informe o PIN de acesso para consultar e entregar pulseiras.</p>
+        <form id="formPin">
+          <label for="pin">PIN da portaria</label>
+          <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{8,}" autocomplete="off" minlength="8" maxlength="64" required>
+          <p id="avisoPin" class="feedback" role="alert"></p>
+          <button id="btnPin" class="primary" type="submit">Acessar portaria</button>
+        </form>
+      </div>
+      <div id="painel" hidden>
+        <div class="panel-actions">
+          <button id="atualizarLista" class="secondary" type="button">Atualizar lista</button>
+          <button id="sair" class="text-button" type="button">Sair</button>
+        </div>
+        <p id="avisoPortaria" class="feedback" role="status"></p>
+        <div id="resumo" class="summary" aria-label="Resumo por dia"></div>
+        <div class="filters">
+          <div><label for="busca">Buscar</label><input id="busca" type="search" placeholder="Nome ou telefone"></div>
+          <div><label for="filtroDia">Data</label><select id="filtroDia"><option value="">Todos</option><option value="19/12">19/12</option><option value="20/12">20/12</option></select></div>
+          <div><label for="filtroStatus">Status</label><select id="filtroStatus"><option value="">Todos</option><option value="Pendente">Pendente</option><option value="Entregue">Entregue</option></select></div>
+        </div>
+        <div id="lista" class="list" aria-live="polite"></div>
+      </div>
+    </section>
+    <footer>HOUSE ART <span>✦</span> ADHARA</footer>
+  </main>
+  <dialog id="confirmacao" aria-labelledby="confirmacaoTitulo">
+    <p class="eyebrow">SUA INSCRIÇÃO FOI REALIZADA</p>
+    <h2 id="confirmacaoTitulo">Nos vemos em ADHARA!</h2>
+    <p id="confirmacaoTexto"></p>
+    <p class="food-notice">Para retirar sua pulseira, leve <strong>1kg de alimento não perecível</strong>.</p>
+    <button id="fecharModal" class="primary" type="button">Entendi</button>
+  </dialog>
+</body>
+</html>
